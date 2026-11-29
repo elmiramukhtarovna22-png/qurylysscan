@@ -1,0 +1,8 @@
+{
+  "name": "qurylysscan-defect-assistant",
+  "version": "1.0.0",
+  "description": "ДефектАссистент: ИИ-осмотр дефектов зданий по фото и акт осмотра",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
