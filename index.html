@@ -9,11 +9,22 @@
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#dcd9d0;--ac:#c2410c;--lo:#15803d;--mid:#b45309;--hi:#b91c1c}
 @media (prefers-color-scheme:dark){:root{--bg:#14161b;--card:#1d2027;--tx:#eceef2;--mut:#9aa3b2;--bd:#323743;--ac:#fb923c;--lo:#16a34a;--mid:#d97706;--hi:#dc2626}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{background:var(--ac);color:#fff;padding:14px 16px}
-header h1{margin:0;font-size:1.25rem}header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
-main{max-width:720px;margin:0 auto;padding:14px 14px 60px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#splash{position:fixed;inset:0;background:var(--ac);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .4s}
+#splash .logo{font-size:64px}#splash h1{margin:8px 0 0}#splash p{margin:4px 0 0;opacity:.85}
+#onb{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;justify-content:center;padding:24px;text-align:center}
+#onb .ic{font-size:72px}#onb h2{margin:12px 0 6px}#onb p{color:var(--mut);max-width:420px;margin:0 auto 24px}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
+#app{display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top)}
+#top{background:var(--ac);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+#top h1{margin:0;font-size:1.15rem;flex:1}#top button{background:rgba(255,255,255,.2);padding:6px 12px}
+main{flex:1;overflow-y:auto;padding:14px;max-width:720px;width:100%;margin:0 auto}
+.scr{display:none}.scr.on{display:block}
+nav{display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:8px 2px;font-size:.72rem;font-weight:600}
+nav button span{display:block;font-size:1.3rem}nav button.on{color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
 h2{font-size:1.02rem;margin:0 0 6px}
 label{display:block;font-weight:600;font-size:.88rem;margin:10px 0 4px}
@@ -21,143 +32,239 @@ input,textarea,select{width:100%;padding:11px;border:1px solid var(--bd);border-
 textarea{min-height:76px;resize:vertical}
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 18px;background:var(--ac);color:#fff;cursor:pointer}
 button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.dng{background:transparent;color:var(--hi);border:1px solid var(--hi)}
 button:disabled{opacity:.5}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row>button{flex:1}
-#prev{max-width:100%;max-height:280px;border-radius:8px;margin-top:10px;display:none}
-.badge{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;color:#fff;background:var(--mid)}
+#prev,#rimg{max-width:100%;max-height:260px;border-radius:8px;margin-top:10px;display:none}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-weight:700;color:#fff;background:var(--mid);font-size:.85rem}
 .b-low{background:var(--lo)}.b-high{background:var(--hi)}
 .warn{border-left:4px solid var(--hi);padding:8px 12px;background:var(--bg);border-radius:6px;margin:10px 0}
 ul{margin:4px 0 8px;padding-left:20px}.mut{color:var(--mut);font-size:.86rem}
-.hist{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer}
+.item{display:flex;gap:12px;align-items:center;cursor:pointer}
+.item img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:var(--bd)}
+.item .t{flex:1;min-width:0}.item .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:flex;gap:10px;margin-bottom:12px}.stats .card{flex:1;text-align:center;margin:0}.stats b{font-size:1.5rem;display:block}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.norm{white-space:pre-wrap;font-size:.92rem}
 #act{display:none}
-@media print{body>*:not(#act){display:none!important}#act{display:block;color:#000;background:#fff;padding:0}
+@media print{#splash,#onb,#app{display:none!important}#act{display:block;color:#000;background:#fff}
 #act table{border-collapse:collapse;width:100%}#act td{border:1px solid #888;padding:6px 8px;vertical-align:top;font-size:12pt}#act td:first-child{width:30%;font-weight:700}#act img{max-width:60%;max-height:240px}}
 </style></head><body>
-<header><h1>ДефектАссистент</h1><p>ИИ-осмотр дефектов зданий по фото · предварительный акт</p></header>
-<main>
- <div class="card" id="codeBox" style="display:none">
-  <h2>Код доступа</h2><input id="code" type="password" placeholder="Введите код доступа">
-  <div class="row"><button id="codeBtn">Войти</button></div>
- </div>
 
- <div class="card">
-  <h2>1. Фото и описание</h2>
-  <label for="file">Фото трещины или повреждения</label>
-  <input id="file" type="file" accept="image/*" capture="environment">
-  <img id="prev" alt="Превью фото">
-  <label for="obj">Объект (тип здания, адрес)</label>
-  <input id="obj" placeholder="Например: 5-этажный панельный дом, ул. Абая 10">
-  <label for="loc">Где расположен дефект</label>
-  <input id="loc" placeholder="Например: несущая стена, 3 этаж, угол оконного проёма">
-  <label for="note">Что заметили, когда, менялось ли со временем</label>
-  <textarea id="note" placeholder="Например: трещина появилась месяц назад, стала длиннее"></textarea>
-  <label for="lang">Язык акта</label>
-  <select id="lang"><option value="ru">Русский</option><option value="kk">Қазақша</option></select>
-  <div class="row"><button id="go">Анализировать</button></div>
-  <p id="status" class="mut"></p>
- </div>
+<div id="splash"><div class="logo">🏗️</div><h1>ДефектАссистент</h1><p>QurylysScan</p></div>
 
- <div id="res" class="card" style="display:none">
-  <h2>2. Результат осмотра</h2>
-  <p><span id="sev" class="badge"></span> <strong id="kind"></strong></p>
-  <div id="eng" class="warn"></div>
-  <h2>Описание</h2><p id="desc"></p>
-  <h2>Почему такая оценка</h2><p id="why"></p>
-  <h2>Рекомендации</h2><ul id="recs"></ul>
-  <h2>Нормы РК</h2><ul id="norms"></ul>
-  <p class="mut" id="lim"></p>
-  <div class="row"><button id="pdf">Скачать акт (PDF)</button><button id="saveH" class="sec">Сохранить в историю</button></div>
-  <p class="mut">В окне печати выберите «Сохранить как PDF».</p>
- </div>
+<div id="onb">
+ <div class="ic" id="oic"></div><h2 id="oh"></h2><p id="op"></p>
+ <div class="dots" id="odots"></div>
+ <div class="row" style="justify-content:center"><button id="onext" style="max-width:260px">Дальше</button></div>
+</div>
 
- <div class="card" id="histBox" style="display:none"><h2>История осмотров</h2><div id="hist"></div>
-  <div class="row"><button class="sec" id="clearH">Очистить историю</button></div></div>
+<div id="app">
+ <div id="top"><button id="back" style="display:none">← Назад</button><h1 id="title">Новый осмотр</h1></div>
+ <main>
+  <section id="s-new" class="scr on">
+   <div class="card" id="codeBox" style="display:none"><h2>Код доступа</h2><input id="code" type="password" placeholder="Введите код доступа">
+    <div class="row"><button id="codeBtn">Войти</button></div></div>
+   <div class="card">
+    <h2>Фото дефекта</h2>
+    <input id="file" type="file" accept="image/*" capture="environment">
+    <img id="prev" alt="Превью">
+    <label for="obj">Объект (тип здания, адрес)</label>
+    <input id="obj" placeholder="Например: 5-этажный дом, ул. Абая 10">
+    <label for="loc">Где расположен дефект</label>
+    <input id="loc" placeholder="Например: несущая стена, 3 этаж, угол окна">
+    <label for="note">Что заметили, когда, менялось ли со временем</label>
+    <textarea id="note" placeholder="Например: трещина появилась месяц назад, стала длиннее"></textarea>
+    <label for="lang">Язык акта</label>
+    <select id="lang"><option value="ru">Русский</option><option value="kk">Қазақша</option></select>
+    <div class="row"><button id="go">Анализировать</button></div>
+    <p id="status" class="mut"></p>
+   </div>
+  </section>
 
- <div class="row"><button class="sec" id="install" style="display:none">Установить приложение</button></div>
- <p class="mut" style="margin-top:16px">Заключение предварительное и не заменяет инспекцию инженера.</p>
-</main>
+  <section id="s-res" class="scr">
+   <div class="card">
+    <p><span id="sev" class="badge"></span> <strong id="kind"></strong></p>
+    <img id="rimg" alt="Фото">
+    <div id="eng" class="warn"></div>
+    <h2>Описание</h2><p id="desc"></p>
+    <h2>Почему такая оценка</h2><p id="why"></p>
+    <h2>Рекомендации</h2><ul id="recs"></ul>
+    <h2>Нормы РК</h2><ul id="norms"></ul>
+    <p class="mut" id="lim"></p>
+    <p class="mut" id="meta"></p>
+    <div class="row"><button id="pdf">Скачать акт (PDF)</button></div>
+    <div class="row"><button class="sec" id="again">Новый осмотр</button><button class="dng" id="del" style="display:none">Удалить</button></div>
+    <p class="mut">В окне печати выберите «Сохранить как PDF».</p>
+   </div>
+  </section>
 
+  <section id="s-hist" class="scr">
+   <div class="stats"><div class="card"><b id="stAll">0</b><span class="mut">осмотров</span></div>
+    <div class="card"><b id="stHigh">0</b><span class="mut">высокая опасность</span></div></div>
+   <input id="hq" placeholder="Поиск по объекту или дефекту" style="margin-bottom:12px">
+   <div id="hlist"></div>
+  </section>
+
+  <section id="s-norms" class="scr">
+   <input id="nq" placeholder="Поиск по нормам РК" style="margin-bottom:12px">
+   <p class="mut" id="ncount"></p><div id="nlist"></div>
+  </section>
+
+  <section id="s-more" class="scr">
+   <div class="card"><h2>Язык акта по умолчанию</h2>
+    <select id="dlang"><option value="ru">Русский</option><option value="kk">Қазақша</option></select></div>
+   <div class="card"><h2>Приложение</h2><p class="mut">Установите на главный экран, чтобы открывать как обычное приложение.</p>
+    <div class="row"><button id="install">Установить приложение</button></div></div>
+   <div class="card"><h2>Данные</h2><p class="mut">История осмотров хранится только на вашем устройстве.</p>
+    <div class="row"><button class="dng" id="clear">Очистить историю</button><button class="sec" id="showOnb">Показать обучение</button></div></div>
+   <div class="card"><h2>О проекте</h2>
+    <p class="mut">ДефектАссистент — ИИ-осмотр дефектов зданий по фото и составление предварительного акта. Команда QurylysScan, группа РПЗС 25-8. Учебный проект по дисциплине «Основы искусственного интеллекта».</p>
+    <p class="mut"><b>Важно:</b> заключение предварительное и не заменяет инспекцию инженера.</p></div>
+  </section>
+ </main>
+ <nav id="nav">
+  <button data-go="new" class="on"><span>📷</span>Осмотр</button>
+  <button data-go="hist"><span>🗂️</span>История</button>
+  <button data-go="norms"><span>📘</span>Нормы</button>
+  <button data-go="more"><span>⚙️</span>Ещё</button>
+ </nav>
+</div>
 <div id="act"></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let blob=null,thumb='',cur=null,needCode=false;
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},
+ set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}}};
+let blob=null,thumb='',cur=null,prevScr='new',needCode=false;
 const getCode=()=>sessionStorage.getItem('code')||'';
 
+/* --- заставка и обучение --- */
+const SL=[['📷','Сфотографируйте дефект','Снимите трещину или повреждение стены, перекрытия, фундамента.'],
+ ['🤖','ИИ оценит опасность','Определит вид дефекта, степень опасности и объяснит простыми словами.'],
+ ['📄','Получите акт','Предварительный акт с рекомендациями и ссылками на нормы РК — в PDF.']];
+let oi=0;
+function onb(){ $('onb').style.display='flex';drawO()}
+function drawO(){$('oic').textContent=SL[oi][0];$('oh').textContent=SL[oi][1];$('op').textContent=SL[oi][2];
+ $('odots').innerHTML=SL.map((_,i)=>`<i class="${i===oi?'on':''}"></i>`).join('');$('onext').textContent=oi===SL.length-1?'Начать':'Дальше'}
+$('onext').onclick=()=>{if(oi<SL.length-1){oi++;drawO()}else{$('onb').style.display='none';ls.set('onb',1)}};
+$('showOnb').onclick=()=>{oi=0;onb()};
+setTimeout(()=>{$('splash').style.opacity=0;setTimeout(()=>$('splash').style.display='none',400);if(!ls.get('onb',0))onb()},900);
+
+/* --- навигация --- */
+const T={new:'Новый осмотр',res:'Результат',hist:'История',norms:'Нормы РК',more:'Ещё'};
+function go(n,from){
+ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(n==='res'?prevScr:n)));
+ $('title').textContent=T[n];$('back').style.display=n==='res'?'block':'none';
+ if(n==='hist')hrender();if(n==='norms')nload();
+ document.querySelector('main').scrollTop=0}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('back').onclick=()=>go(prevScr);
+$('again').onclick=()=>go('new');
+
+/* --- PWA --- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('install').style.display='block'});
-$('install').onclick=async()=>{if(dip){dip.prompt();dip=null;$('install').style.display='none'}};
-if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){$('install').style.display='block';$('install').textContent='Как установить на iPhone';$('install').onclick=()=>alert('Safari → кнопка «Поделиться» → «На экран Домой».')}
+let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+$('install').onclick=async()=>{
+ if(dip){dip.prompt();dip=null}
+ else if(/iphone|ipad/i.test(navigator.userAgent))alert('Safari → «Поделиться» → «На экран Домой».');
+ else alert('Меню браузера (⋮) → «Установить приложение» или «Добавить на главный экран».')};
 
 fetch('/api/health').then(r=>r.json()).then(h=>{needCode=h.needCode;if(needCode&&!getCode())$('codeBox').style.display='block'}).catch(()=>{});
 $('codeBtn').onclick=()=>{sessionStorage.setItem('code',$('code').value);$('codeBox').style.display='none'};
+$('dlang').value=ls.get('lang','ru');$('lang').value=ls.get('lang','ru');
+$('dlang').onchange=()=>{ls.set('lang',$('dlang').value);$('lang').value=$('dlang').value};
 
+/* --- фото --- */
 function resize(f,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);
  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
   c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   c.toBlob(b=>b?ok(b):no(new Error('Не удалось обработать фото')),'image/jpeg',q);URL.revokeObjectURL(u)};
  im.onerror=()=>no(new Error('Файл не распознан как изображение'));im.src=u})}
-const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
-const dataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-
+const rd=(b,split)=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(split?f.result.split(',')[1]:f.result);f.readAsDataURL(b)});
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{blob=await resize(f,1280,.85);$('prev').src=URL.createObjectURL(blob);$('prev').style.display='block';
-  thumb=await dataURL(await resize(f,360,.6));$('status').textContent=''}
+  thumb=await rd(await resize(f,360,.6));$('status').textContent=''}
  catch(x){blob=null;$('status').textContent=x.message}};
 
+/* --- анализ --- */
 $('go').onclick=async()=>{
  if(!blob){$('status').textContent='Сначала загрузите фото.';return}
- if(!navigator.onLine){$('status').textContent='Нет интернета: анализ требует подключения.';return}
- $('go').disabled=true;$('status').textContent='ИИ анализирует фото…';$('res').style.display='none';
+ if(!navigator.onLine){$('status').textContent='Нет интернета: для анализа нужно подключение.';return}
+ $('go').disabled=true;$('status').textContent='ИИ анализирует фото… это может занять до минуты';
  try{
   const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json','X-Access-Code':getCode()},
-   body:JSON.stringify({image:await b64(blob),mime:'image/jpeg',object:$('obj').value,location:$('loc').value,note:$('note').value,lang:$('lang').value})});
+   body:JSON.stringify({image:await rd(blob,true),mime:'image/jpeg',object:$('obj').value,location:$('loc').value,note:$('note').value,lang:$('lang').value})});
   const j=await r.json();
   if(r.status===401){sessionStorage.removeItem('code');$('codeBox').style.display='block'}
   if(!r.ok)throw new Error(j.error||'Ошибка сервера');
-  cur={date:new Date().toISOString(),object:$('obj').value,location:$('loc').value,note:$('note').value,thumb,r:j.result};
-  show(cur.r);$('status').textContent='';
+  cur={id:Date.now(),date:new Date().toISOString(),object:$('obj').value,location:$('loc').value,note:$('note').value,thumb,r:j.result};
+  const h=ls.get('dh2',[]);h.unshift(cur);ls.set('dh2',h.slice(0,30));
+  $('status').textContent='';prevScr='new';show(cur,true);
  }catch(e){$('status').textContent='Ошибка: '+e.message}
  $('go').disabled=false};
 
 function fill(ul,a){ul.textContent='';a.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)})}
-function show(r){
- const s=String(r['степень_опасности']||'').toUpperCase(),b=$('sev');
- b.textContent=s||'—';b.className='badge '+(s.startsWith('ВЫС')?'b-high':s.startsWith('НИЗ')?'b-low':'');
+function sevCls(s){s=String(s||'').toUpperCase();return s.startsWith('ВЫС')?'b-high':s.startsWith('НИЗ')?'b-low':''}
+function show(a,saved){cur=a;const r=a.r;
+ $('sev').textContent=String(r['степень_опасности']||'—').toUpperCase();$('sev').className='badge '+sevCls(r['степень_опасности']);
  $('kind').textContent=r['вид_дефекта']||'';
+ $('rimg').src=a.thumb||'';$('rimg').style.display=a.thumb?'block':'none';
  const e=r['нужен_инженер'];$('eng').textContent='Инженер: '+(e==='срочно'?'нужен срочно':e==='планово'?'нужен планово':'не требуется');
  $('desc').textContent=r['описание']||'';$('why').textContent=r['объяснение']||'';
  fill($('recs'),(r['рекомендации']||[]).map(String));
  const n=(r['нормы']||[]).map(x=>`${x['документ']||''} ${x['пункт']||''}`.trim());
  fill($('norms'),n.length?n:['Норма в базе не найдена']);
  $('lim').textContent=(r['ограничения']?r['ограничения']+' ':'')+'Заключение предварительное и не заменяет инспекцию инженера.';
- $('res').style.display='block';$('res').scrollIntoView({behavior:'smooth'})}
+ $('meta').textContent=`${new Date(a.date).toLocaleString('ru-RU')} · ${a.object||'объект не указан'}`;
+ $('del').style.display='block';go('res')}
+$('del').onclick=()=>{if(!cur||!confirm('Удалить осмотр из истории?'))return;
+ ls.set('dh2',ls.get('dh2',[]).filter(x=>x.id!==cur.id));go(prevScr==='res'?'hist':prevScr==='new'?'hist':prevScr)};
 
+/* --- акт PDF --- */
 function actHTML(a){const r=a.r,li=x=>(x||[]).map(i=>`<li>${esc(i)}</li>`).join('');
  const n=(r['нормы']||[]).map(x=>`${x['документ']||''} ${x['пункт']||''}`.trim());
  return `<h2>АКТ ПРЕДВАРИТЕЛЬНОГО ОСМОТРА ДЕФЕКТА</h2><table>
 <tr><td>Дата</td><td>${new Date(a.date).toLocaleString('ru-RU')}</td></tr>
 <tr><td>Объект</td><td>${esc(a.object)}</td></tr><tr><td>Место дефекта</td><td>${esc(a.location)}</td></tr>
-<tr><td>Фото</td><td><img src="${a.thumb}" alt=""></td></tr>
+<tr><td>Фото</td><td>${a.thumb?`<img src="${a.thumb}" alt="">`:''}</td></tr>
 <tr><td>Вид дефекта</td><td>${esc(r['вид_дефекта'])}</td></tr><tr><td>Описание</td><td>${esc(r['описание'])}</td></tr>
 <tr><td>Степень опасности</td><td>${esc(r['степень_опасности'])}</td></tr><tr><td>Обоснование</td><td>${esc(r['объяснение'])}</td></tr>
 <tr><td>Рекомендации</td><td><ul>${li(r['рекомендации'])}</ul></td></tr><tr><td>Инженер</td><td>${esc(r['нужен_инженер'])}</td></tr>
 <tr><td>Нормы РК</td><td><ul>${li(n.length?n:['Норма в базе не найдена'])}</ul></td></tr></table>
 <p><em>Заключение предварительное и не заменяет инспекцию инженера.</em></p>`}
-function printAct(a){$('act').innerHTML=actHTML(a);window.print()}
-$('pdf').onclick=()=>cur&&printAct(cur);
+$('pdf').onclick=()=>{if(!cur)return;$('act').innerHTML=actHTML(cur);window.print()};
 
-const H='defects_history';
-const hget=()=>{try{return JSON.parse(localStorage.getItem(H)||'[]')}catch(_){return[]}};
-function hrender(){const h=hget();$('histBox').style.display=h.length?'block':'none';$('hist').textContent='';
- h.forEach((a,i)=>{const d=document.createElement('div');d.className='hist';
-  const l=document.createElement('span');l.textContent=`${new Date(a.date).toLocaleDateString('ru-RU')} · ${a.r['вид_дефекта']||''}`;
-  const s=document.createElement('strong');s.textContent=a.r['степень_опасности']||'';
-  d.append(l,s);d.onclick=()=>{cur=a;show(a.r)};$('hist').appendChild(d)})}
-$('saveH').onclick=()=>{if(!cur)return;const h=hget();h.unshift(cur);
- try{localStorage.setItem(H,JSON.stringify(h.slice(0,20)));hrender();$('status').textContent='Сохранено в историю.'}
- catch(_){$('status').textContent='Не удалось сохранить (память заполнена).'}};
-$('clearH').onclick=()=>{localStorage.removeItem(H);hrender()};
-hrender();
+/* --- история --- */
+function hrender(){const all=ls.get('dh2',[]),q=$('hq').value.toLowerCase();
+ $('stAll').textContent=all.length;$('stHigh').textContent=all.filter(a=>sevCls(a.r['степень_опасности'])==='b-high').length;
+ const L=$('hlist');L.textContent='';
+ const f=all.filter(a=>(a.object+' '+a.r['вид_дефекта']+' '+a.location).toLowerCase().includes(q));
+ if(!f.length){const d=document.createElement('div');d.className='empty';d.textContent=all.length?'Ничего не найдено':'Пока нет осмотров. Сделайте первый на вкладке «Осмотр».';L.appendChild(d);return}
+ f.forEach(a=>{const c=document.createElement('div');c.className='card item';
+  const im=document.createElement('img');im.src=a.thumb||'';im.alt='';
+  const t=document.createElement('div');t.className='t';
+  const b=document.createElement('b');b.textContent=a.r['вид_дефекта']||'Дефект';
+  const m=document.createElement('span');m.className='mut';m.textContent=`${new Date(a.date).toLocaleDateString('ru-RU')} · ${a.object||'объект не указан'}`;
+  t.append(b,m);
+  const s=document.createElement('span');s.className='badge '+sevCls(a.r['степень_опасности']);s.textContent=String(a.r['степень_опасности']||'').toUpperCase().slice(0,3)+'.';
+  c.append(im,t,s);c.onclick=()=>{prevScr='hist';show(a)};L.appendChild(c)})}
+$('hq').oninput=hrender;
+$('clear').onclick=()=>{if(confirm('Удалить всю историю осмотров?')){localStorage.removeItem('dh2');hrender()}};
+
+/* --- нормы РК --- */
+let NORMS=null;
+async function nload(){
+ if(NORMS===null){try{const t=await (await fetch('/norms.md')).text();
+  NORMS=t.split(/\r?\n/).filter(l=>!l.trim().startsWith('//')).join('\n').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean)}catch(_){NORMS=[]}}
+ nrender()}
+function nrender(){const q=$('nq').value.toLowerCase(),L=$('nlist');L.textContent='';
+ const f=NORMS.filter(n=>n.toLowerCase().includes(q));
+ $('ncount').textContent=NORMS.length?`Записей в базе: ${NORMS.length}`:'';
+ if(!f.length){const d=document.createElement('div');d.className='empty';
+  d.textContent=NORMS.length?'Ничего не найдено':'База норм пока пуста. Команда добавляет выдержки в файл norms.md, ИИ будет ссылаться только на них.';L.appendChild(d);return}
+ f.forEach(n=>{const c=document.createElement('div');c.className='card norm';c.textContent=n;L.appendChild(c)})}
+$('nq').oninput=()=>NORMS&&nrender();
 </script></body></html>
