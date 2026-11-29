@@ -119,7 +119,7 @@ http.createServer(async (req, res) => {
   // статические файлы: из папки public/, а если её нет (файлы лежат в корне) — только из разрешённого списка
   const PUB = path.join(__dirname, 'public');
   const hasPub = fs.existsSync(PUB);
-  const ROOT_OK = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+  const ROOT_OK = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'norms.md'];
   let p = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
   const rel = path.normalize(p).replace(/^(\.\.[\/\\])+/, '').replace(/^[\/\\]+/, '');
   const base = hasPub ? PUB : __dirname;
