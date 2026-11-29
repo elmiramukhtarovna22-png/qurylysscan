@@ -21,7 +21,8 @@ const MOCK = process.env.MOCK === '1'; // только для проверки �
 // --- База норм РК: knowledge/norms.md, записи разделены пустой строкой, строки с // — комментарии
 function loadNorms() {
   try {
-    return fs.readFileSync(path.join(__dirname, 'knowledge', 'norms.md'), 'utf8')
+    const np = fs.existsSync(path.join(__dirname, 'knowledge', 'norms.md')) ? path.join(__dirname, 'knowledge', 'norms.md') : path.join(__dirname, 'norms.md');
+    return fs.readFileSync(np, 'utf8')
       .split(/\r?\n/).filter(l => !l.trim().startsWith('//')).join('\n')
       .split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
   } catch (_) { return []; }
@@ -115,10 +116,15 @@ http.createServer(async (req, res) => {
     return;
   }
 
-  // статические файлы
+  // статические файлы: из папки public/, а если её нет (файлы лежат в корне) — только из разрешённого списка
+  const PUB = path.join(__dirname, 'public');
+  const hasPub = fs.existsSync(PUB);
+  const ROOT_OK = ['index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
   let p = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
-  const file = path.join(__dirname, 'public', path.normalize(p).replace(/^(\.\.[\/\\])+/, ''));
-  if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
+  const rel = path.normalize(p).replace(/^(\.\.[\/\\])+/, '').replace(/^[\/\\]+/, '');
+  const base = hasPub ? PUB : __dirname;
+  const file = path.join(base, rel);
+  if (!file.startsWith(base) || (!hasPub && !ROOT_OK.includes(rel))) { res.writeHead(404); return res.end('Not found'); }
   fs.readFile(file, (e, buf) => {
     if (e) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': p === '/sw.js' ? 'no-cache' : 'public, max-age=300' });
