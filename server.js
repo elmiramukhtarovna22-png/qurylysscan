@@ -92,6 +92,7 @@ async function callAI(text, mime, b64) {
     try { return await (PROVIDER === 'anthropic' ? callAnthropic : callGemini)(SYSTEM, text, mime, b64); }
     catch (e) {
       last = e;
+      console.error("GEMINI ERROR попытка", i + 1, ":", e.status, e.message);
       const retry = !e.status || [429, 500, 502, 503, 504].includes(e.status) || e.name === 'TimeoutError' || e.name === 'AbortError';
       if (!retry || i === 2) break;
       await sleep(1500 * (i + 1));
