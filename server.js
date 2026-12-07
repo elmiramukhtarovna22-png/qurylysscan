@@ -49,7 +49,7 @@ class ApiErr extends Error { constructor(m, status) { super(m); this.status = st
 
 async function geminiCall(sys, text, mime, b64, withThink) {
   const key = process.env.GEMINI_API_KEY; if (!key) throw new ApiErr('Не задан GEMINI_API_KEY', 500);
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const gen = { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 4096 };
   if (withThink && THINK) gen.thinkingConfig = { thinkingLevel: THINK };
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
